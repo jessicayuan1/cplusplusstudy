@@ -174,27 +174,120 @@ class MyVector {
 // Q1: Graph Traversal (DFS)
 void dfsGraph(int start, const vector<vector<int>>& adj, vector<bool>& visited) {
     // TODO
+    if (adj.empty()) return;
+
+    //assuming visited is not bool
+    //ad looks like 2d arraydf
+    visited[start] = true;
+
+    for (int neighbour: adj[start]){
+        if (!visited[neighbour]){
+            dfsGraph(neighbour, adj, visited);
+        }
+    }
 }
 
 // Q2: Dijkstra's Algorithm (shortest path from source)
 vector<int> dijkstra(int n, vector<vector<pair<int,int>>>& adj, int src) {
-    // TODO
+    // keep a visited, a queue of to visit next
+    using pii = pair<int,int>;
+    priority_queue<pii, vector<pii>, greater<pii>> pq;
+    // vector<pair<int,int>> visited;
+    vector<int> dist(n, INT_MAX);
+    //start at src
+    pq.push({0, src});
+    
+    //process neighbours 
+    
+    dist[src] = 0;
+    while (!pq.empty()){
+        auto [distance, node] = pq.top(); 
+        pq.pop();
+        if (distance>dist[node]) continue;//skip if long distance, update if not seen yet
+        dist[node] = distance;
+
+        for (auto [v, w]: adj[node]){
+                if (dist[v]>distance+w){//if new value is smaller 
+                    dist[v] = distance+w;
+                }
+                pq.push({dist[v],v});//if the old was better continue to use it 
+            }
+    }
+    return dist;
+    //get min of neighbours
+    //set new min distance
+    //go to neighbour and recalculate new total distance
+    //compare at the end which distances were best for getting to n
+    // return array of nodes to travel to 
+
+
+
 }
 
 // Q3: Median from Data Stream
 class MedianFinder {
     // TODO
+    //create two pri queues, one minheap one max heap
+    //add to max heap (smaller vals): WRONG, push to either 
+    //balance two if needed
+    //second func: return top of max or avg of both tops
+
+    priority_queue<int> max_heap;
+    priority_queue<int, vector<int>, greater<int>> min_heap;
+
+    public: 
+    //max: [50, 40, 30, 10]
+    //min: [60, 70, 80, 90]
+
+    void push(int val){
+        // if (val < 0) return false;
+        if (max_heap.empty() || val<=max_heap.top()){
+            max_heap.push(val);
+        } else {
+            min_heap.push(val);
+        }
+
+        if (max_heap.size() > min_heap.size()+1){
+            //rebalance
+            int temp = max_heap.top();
+            max_heap.pop();
+            min_heap.push(temp);
+        } else if (min_heap.size() > max_heap.size()){
+            int temp = min_heap.top();
+            min_heap.pop();
+            max_heap.push(temp);
+        }
+        // return true;
+
+    }
+
+    int getMedian(){    
+        return (max_heap.size() == min_heap.size() ? (max_heap.top() + min_heap.top())/2.0 : max_heap.top());
+    }
 };
 
 // Q4: Bit-stream problem: Count number of 1s in binary representation of each number in an array
 vector<int> countBits(const vector<int>& nums) {
-    // TODO
+    // keep shifting right to add bits on the left to make smaller and & with 1
+    //note, the input value is ints within array
+    if (nums.empty()) return {};
+    vector<int> results(nums.size());
+    int i=0;
+    for (auto val: nums){
+        int count =0;
+        while (val > 0){
+            
+            if ((val & 1) == 1){
+                count++;
+            }
+            val >>= 1;
+        }
+        results[i] = count;
+        i++;
+    }
+    return results;
 }
 
-int main() {
-    // Add test cases here
-    return 0;
-}
 
 int main() {
     // Add test cases here
